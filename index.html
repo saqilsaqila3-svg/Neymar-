@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Catatan Alamat, OLT & VLAN</title>
+    <style>
+        /* Reset Dasar */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            width: 100vw;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            overflow-y: auto;
+            position: relative;
+            background: #111;
+            padding: 20px 10px;
+        }
+
+        /* Latar Belakang Video */
+        #bg-video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 1;
+        }
+
+        /* Kontainer Utama Catatan */
+        .container {
+            position: relative;
+            z-index: 2;
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            padding: 20px;
+            border-radius: 15px;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            margin-top: 10px;
+        }
+
+        /* Judul Teks Warna Bergerak */
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.6rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ff007f, #ff00ff, #00ffff, #ff007f);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: warnaBergerak 6s ease infinite;
+        }
+
+        @keyframes warnaBergerak {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Form Input */
+        .input-group {
+            margin-bottom: 12px;
+        }
+
+        label {
+            display: block;
+            color: #fff;
+            margin-bottom: 5px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.15);
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            background: rgba(255, 255, 255, 0.25);
+            border-color: #00ffff;
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.2);
+        }
+
+        .btn-tambah {
+            width: 100%;
+            padding: 12px;
+            background: #00ffff;
+            border: none;
+            border-radius: 8px;
+            color: #111;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 5px;
+        }
+
+        .btn-tambah:hover {
+            background: #ff007f;
+            color: #fff;
+            box-shadow: 0 0 15px rgba(255, 0, 127, 0.5);
+        }
+
+        /* Daftar List Catatan */
+        .list-container {
+            margin-top: 20px;
+            max-height: 250px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .list-container::-webkit-scrollbar {
+            width: 5px;
+        }
+        .list-container::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 4px;
+        }
+
+        .item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            color: #fff;
+            border-left: 4px solid #00ffff;
+        }
+
+        .item-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .item-row {
+            font-size: 0.95rem;
+        }
+        
+        .label-blue {
+            color: #00ffff;
+            font-weight: bold;
+        }
+
+        .label-pink {
+            color: #ff007f;
+            font-weight: bold;
+        }
+
+        /* Tombol Hapus Bulat Kanan */
+        .btn-delete {
+            background: rgba(255, 77, 77, 0.2);
+            color: #ff4d4d;
+            border: 1px solid rgba(255, 77, 77, 0.4);
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: 0.2s;
+        }
+
+        .btn-delete:hover {
+            background: #ff4d4d;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Latar Belakang Video -->
+    <video autoplay muted loop playsinline id="bg-video">
+        <source src="NEY.mp4" type="video/mp4">
+        Browser Anda tidak mendukung elemen video.
+    </video>
+
+    <!-- Kontainer Aplikasi -->
+    <div class="container">
+        <h2>Data Alamat, OLT & VLAN</h2>
+        
+        <div class="input-group">
+            <label for="alamatPelanggan">Alamat</label>
+            <input type="text" id="alamatPelanggan" placeholder="Contoh: Jl. Merdeka No. 10">
+        </div>
+
+        <div class="input-group">
+            <label for="namaOlt">Nama OLT</label>
+            <input type="text" id="namaOlt" placeholder="Contoh: OLT-ZTE-01">
+        </div>
+
+        <div class="input-group">
+            <label for="vlanId">VLAN ID</label>
+            <input type="number" id="vlanId" placeholder="Contoh: 100">
+        </div>
+
+        <button class="btn-tambah" onclick="tambahCatatan()">Simpan Data</button>
+
+        <div class="list-container" id="daftarCatatan">
+            <!-- Tempat data catatan muncul -->
+        </div>
+    </div>
+
+    <script>
+        // Menggunakan kunci penyimpanan baru agar tidak bentrok dengan data lama
+        let dataAlamatOltVlan = JSON.parse(localStorage.getItem('dataAlamatOltVlan')) || [];
+        const video = document.getElementById('bg-video');
+
+        document.body.addEventListener('click', () => {
+            if (video.paused) {
+                video.play().catch(err => console.log(err));
+            }
+        }, { once: true });
+
+        function tampilkanData() {
+            const daftarCatatan = document.getElementById('daftarCatatan');
+            daftarCatatan.innerHTML = '';
+
+            dataAlamatOltVlan.forEach((item, index) => {
+                daftarCatatan.innerHTML += `
+                    <div class="item">
+                        <div class="item-info">
+                            <div class="item-row"><strong>Alamat:</strong> ${item.alamat}</div>
+                            <div class="item-row"><span class="label-blue">OLT:</span> ${item.olt}</div>
+                            <div class="item-row"><span class="label-pink">VLAN:</span> ${item.vlan}</div>
+                        </div>
+                        <button class="btn-delete" onclick="hapusCatatan(${index})" title="Hapus">✕</button>
+                    </div>
+                `;
+            });
+        }
+
+        function tambahCatatan() {
+            const alamatInput = document.getElementById('alamatPelanggan');
+            const oltInput = document.getElementById('namaOlt');
+            const vlanInput = document.getElementById('vlanId');
+
+            if (!alamatInput.value.trim() || !oltInput.value.trim() || !vlanInput.value.trim()) {
+                alert('Harap isi semua kolom data terlebih dahulu!');
+                return;
+            }
+
+            if (video.paused) video.play();
+
+            const dataBaru = {
+                alamat: alamatInput.value,
+                olt: oltInput.value,
+                vlan: vlanInput.value
+            };
+
+            dataAlamatOltVlan.push(dataBaru);
+            localStorage.setItem('dataAlamatOltVlan', JSON.stringify(dataAlamatOltVlan));
+            
+            tampilkanData();
+
+            alamatInput.value = '';
+            oltInput.value = '';
+            vlanInput.value = '';
+        }
+
+        function hapusCatatan(index) {
+            dataAlamatOltVlan.splice(index, 1);
+            localStorage.setItem('dataAlamatOltVlan', JSON.stringify(dataAlamatOltVlan));
+            tampilkanData();
+        }
+
+        tampilkanData();
+    </script>
+</body>
+</html>
